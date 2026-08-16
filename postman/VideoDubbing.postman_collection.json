@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "Video Dubbing Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000/api/v1"},
+    {"key": "job_id", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Upload Video",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/upload",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {"key": "file", "type": "file", "src": ""},
+            {"key": "target_languages", "value": "es,fr"},
+            {"key": "source_language", "value": "", "type": "text"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Job Status",
+      "request": {"method": "GET", "url": "{{base_url}}/jobs/{{job_id}}/status"}
+    },
+    {
+      "name": "Get Transcript",
+      "request": {"method": "GET", "url": "{{base_url}}/jobs/{{job_id}}/transcript"}
+    },
+    {
+      "name": "Download Dubbed Video",
+      "request": {"method": "GET", "url": "{{base_url}}/jobs/{{job_id}}/download/video?language=es"}
+    },
+    {
+      "name": "Download Subtitles",
+      "request": {"method": "GET", "url": "{{base_url}}/jobs/{{job_id}}/download/subtitles?language=es"}
+    },
+    {
+      "name": "Retry Job",
+      "request": {"method": "POST", "url": "{{base_url}}/jobs/{{job_id}}/retry"}
+    },
+    {
+      "name": "Cancel Job",
+      "request": {"method": "POST", "url": "{{base_url}}/jobs/{{job_id}}/cancel"}
+    },
+    {
+      "name": "Health Check",
+      "request": {"method": "GET", "url": "http://localhost:8000/health"}
+    },
+    {
+      "name": "Prometheus Metrics",
+      "request": {"method": "GET", "url": "http://localhost:8000/metrics"}
+    }
+  ]
+}
