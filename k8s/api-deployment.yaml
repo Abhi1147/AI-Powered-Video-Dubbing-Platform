@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dubbing-api
+  labels: {app: dubbing-api}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: dubbing-api}
+  template:
+    metadata:
+      labels: {app: dubbing-api}
+    spec:
+      containers:
+        - name: api
+          image: your-registry/dubbing-api:latest
+          ports: [{containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: dubbing-config}
+            - secretRef: {name: dubbing-secrets}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests: {cpu: "250m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dubbing-api
+spec:
+  selector: {app: dubbing-api}
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: dubbing-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: dubbing-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 65}

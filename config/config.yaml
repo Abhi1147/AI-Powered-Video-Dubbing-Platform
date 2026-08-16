@@ -1,0 +1,49 @@
+# Default configuration values (lowest precedence after secrets manager).
+# Every value here can be overridden by an environment variable of the
+# same name (uppercased), e.g. MAX_UPLOAD_SIZE_MB=1000.
+app:
+  env: development
+  log_level: INFO
+
+processing:
+  max_upload_size_mb: 500
+  max_video_duration_seconds: 600
+  allowed_video_formats: [mp4, mov, avi, mkv]
+  max_concurrent_uploads: 10
+  max_concurrent_processing_jobs: 5
+  processing_timeout_seconds: 1800
+  retry_count: 3
+  retry_backoff_seconds: 30
+  queue_max_length: 1000
+  rate_limit_per_minute: 60
+
+database:
+  database_url: "postgresql://dubbing:dubbing@postgres:5432/dubbing"
+
+queue:
+  celery_broker_url: "redis://redis:6379/0"
+  celery_result_backend: "redis://redis:6379/1"
+
+storage:
+  storage_provider: local        # local | s3 | gcs | azure | minio
+  storage_local_path: /data/storage
+  storage_s3_bucket: ""
+  storage_gcs_bucket: ""
+  storage_azure_container: ""
+
+models:
+  stt_provider: whisper              # whisper | deepgram | assemblyai | google
+  translation_provider: openai       # openai | gemini | claude | deepl
+  tts_provider: elevenlabs           # elevenlabs | azure | coqui | openvoice
+  diarization_provider: pyannote     # pyannote | mock
+  stt_fallback_chain: [whisper]
+  translation_fallback_chain: [openai]
+  tts_fallback_chain: [elevenlabs]
+
+observability:
+  prometheus_metrics_enabled: true
+  otel_exporter_otlp_endpoint: ""
+
+security:
+  auth_enabled: false
+  jwt_algorithm: HS256

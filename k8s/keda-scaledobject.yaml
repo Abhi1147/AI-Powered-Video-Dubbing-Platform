@@ -1,0 +1,19 @@
+# Alternative/complementary to the HPA above - KEDA scales workers directly
+# off Redis list length, which maps 1:1 to actual backlog (5 vs 500 vs 5000
+# videos queued) rather than proxying through CPU utilization.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: dubbing-worker-scaledobject
+spec:
+  scaleTargetRef:
+    name: dubbing-worker
+  minReplicaCount: 2
+  maxReplicaCount: 200
+  cooldownPeriod: 60
+  triggers:
+    - type: redis
+      metadata:
+        address: redis:6379
+        listName: dubbing_jobs
+        listLength: "5"

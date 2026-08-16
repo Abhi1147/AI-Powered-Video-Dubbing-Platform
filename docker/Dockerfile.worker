@@ -1,0 +1,20 @@
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg libmagic1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /srv
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+COPY config ./config
+
+RUN mkdir -p /data/storage
+ENV PYTHONUNBUFFERED=1
+
+# Concurrency is configurable at deploy time (e.g. --concurrency=4 on a
+# larger node, or scale replica count instead - see docs/ARCHITECTURE.md).
+CMD ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
